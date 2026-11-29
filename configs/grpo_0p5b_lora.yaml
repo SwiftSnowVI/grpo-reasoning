@@ -1,0 +1,31 @@
+# GRPO run config — Qwen2.5-0.5B + LoRA on 24 GB GPU (RTX 4090 class)
+# Total cost estimate: 12-25 GPU-hours ≈ $10-25 on RunPod/Vast.
+
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+output_dir: results/run1-gsm8k
+train_limit: 5000            # subset of GSM8K train; raise to 7473 for the full run
+
+# --- rollout generation (the expensive part; vLLM does this) ---
+use_vllm: true
+vllm_gpu_memory_utilization: 0.25   # leave room for trainer + LoRA on 24 GB
+num_generations: 8                  # group size G: 4/8/16 ablation grid
+max_prompt_length: 512
+max_completion_length: 512
+temperature: 1.0                    # 0.7/1.0 ablation; too low = premature collapse
+
+# --- LoRA (QLoRA option: add load_in_4bit handling later if VRAM-tight) ---
+use_lora: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+# --- optimization ---
+per_device_train_batch_size: 16      # prompts per step (× G generations = 128 rollouts)
+gradient_accumulation_steps: 4
+learning_rate: 1.0e-5                # LoRA-friendly; full-param would want ~1e-6
+beta: 0.04                           # KL penalty vs ref model: 0.0/0.04/0.1 ablation
+epochs: 1
+logging_steps: 5
+save_steps: 200
+use_flash_attn: false                # enable on Ampere+ with flash-attn installed
+report_to: wandb

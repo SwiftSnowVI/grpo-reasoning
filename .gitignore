@@ -1,0 +1,18 @@
+# Essential git hygiene
+__pycache__/
+.venv/
+*.pyc
+
+# Never commit credentials or big artifacts
+.env
+*.token
+wandb/
+runs/
+*.bin
+*.safetensors
+checkpoints/
+
+# But DO commit the evidence
+!results/*.json
+!results/*.md
+.pytest_cache/

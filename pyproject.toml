@@ -1,0 +1,30 @@
+[project]
+name = "grpo-reasoning"
+version = "0.1.0"
+description = "GRPO (RLVR) math-reasoning training for small LLMs — NVIDIA training arc project"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "transformers>=4.46",
+    "trl>=0.14",
+    "peft>=0.13",
+    "datasets>=3.0",
+    "math-verify>=0.5",
+    "accelerate>=1.0",
+    "wandb",
+    "pyyaml",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+# Linux-only heavy deps (vLLM has no Windows wheels; run on the GPU box / WSL)
+gpu = [
+    "vllm>=0.6.6; platform_system == 'Linux'",
+    "bitsandbytes>=0.44; platform_system == 'Linux'",
+]
+dev = ["pytest", "ruff"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
