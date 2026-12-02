@@ -40,7 +40,7 @@ scripts/           cloud launch + ablation grid
 results/           committed JSON results = the evidence
 ```
 
-## Design decisions worth defending in an interview
+## Design decisions worth defending
 
 - **math_verify, not string match** — `0.5` must equal `1/2`; graders that
   string-match train the model to imitate the answer key, not to do math.
