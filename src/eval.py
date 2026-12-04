@@ -34,7 +34,7 @@ def evaluate(model_path: str, dataset: str = "openai/gsm8k", split: str = "test"
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     model = AutoModelForCausalLM.from_pretrained(
-        model_path, torch_dtype=torch.bfloat16, device_map="auto")
+        model_path, torch_dtype=torch.float16, device_map="auto")
     model.eval()
 
     raw = load_dataset(dataset, "main" if "gsm8k" in dataset else None, split=split)
@@ -72,10 +72,11 @@ def evaluate(model_path: str, dataset: str = "openai/gsm8k", split: str = "test"
                             "completion": first[:2000], "correct": bool(is_correct(first, gold))})
 
     n = len(golds)
-    return {"model": model_path, "dataset": dataset, "split": split, "n": n,
-            "pass@1": round(n_correct / n, 4),
-            f"pass@{k_samples}": round(k_correct / n, 4) if k_samples > 1 else None,
-            "records": records}
+    summary = {"model": model_path, "dataset": dataset, "split": split, "n": n,
+               "pass@1": round(n_correct / n, 4)}
+    if k_samples > 1:
+        summary[f"pass@{k_samples}"] = round(k_correct / n, 4)
+    return {**summary, "records": records}
 
 
 def main():
