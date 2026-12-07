@@ -5,11 +5,15 @@ All knobs live in configs/grpo_0p5b_lora.yaml; this file only wires them.
 
 Entropy-collapse instrumentation (the L4 research hook) is in the
 EntropyLogger callback: token-level entropy per step, logged alongside reward.
+
+Session survival: if output_dir contains a checkpoint-*, training resumes
+from the latest one automatically (see --config T4 notes on Kaggle usage).
 """
 
 from __future__ import annotations
 
 import argparse
+import signal
 from pathlib import Path
 
 import torch
