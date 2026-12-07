@@ -1,6 +1,9 @@
 # GRPO run config — Qwen2.5-0.5B + LoRA on Kaggle T4 (16 GB, free tier).
 # L2 goal: prove reward moves. ~6-9 GPU-hours ≈ one Kaggle GPU week split across sessions.
 #
+# Single-GPU ONLY: GRPOTrainer rejects nn.DataParallel, so multi-GPU sessions
+# must launch with CUDA_VISIBLE_DEVICES=0 (the T4x2 notebook sets this).
+#
 # Differences from the 4090 config: no vLLM (T4 can't host two engines),
 # fp16 (Turing has no bf16), smaller batch + generations, shorter completions.
 
