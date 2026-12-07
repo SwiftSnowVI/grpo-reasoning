@@ -68,7 +68,7 @@ def main():
 
     reward_fn = make_reward_fn(tokenizer)
 
-    grpo_cfg = GRPOConfig(
+    wanted = dict(
         output_dir=cfg["output_dir"],
         per_device_train_batch_size=cfg["per_device_train_batch_size"],
         num_generations=cfg["num_generations"],
@@ -89,6 +89,27 @@ def main():
         lr_scheduler_type="constant_with_warmup",
         warmup_steps=10,
     )
+
+    # TRL renames GRPOConfig args between releases; adapt to whatever the
+    # installed version accepts instead of crashing on the first drift.
+    import inspect
+    params = set(inspect.signature(GRPOConfig.__init__).parameters)
+    renames = {
+        "max_prompt_length": "max_prompt_tokens",
+        "max_completion_length": "max_completion_tokens",
+    }
+    kwargs, dropped = {}, []
+    for key, val in wanted.items():
+        if key in params:
+            kwargs[key] = val
+        elif renames.get(key) in params:
+            kwargs[renames[key]] = val
+        else:
+            dropped.append(key)
+    if dropped:
+        print(f"[train] GRPOConfig args unsupported by installed TRL, dropped: {dropped}")
+
+    grpo_cfg = GRPOConfig(**kwargs)
 
     trainer = GRPOTrainer(
         model=model,
