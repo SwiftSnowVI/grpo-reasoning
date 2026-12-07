@@ -119,7 +119,24 @@ def main():
         peft_config=lora,
         processing_class=tokenizer,
     )
-    trainer.train()
+
+    # Resume from the latest checkpoint if one exists (Kaggle sessions die;
+    # restarting from scratch wastes quota and prior learning).
+    out_dir = Path(cfg["output_dir"])
+    existing = sorted(out_dir.glob("checkpoint-*")) if out_dir.exists() else []
+    resume_from = None
+    if existing:
+        def _ck_num(p):
+            try:
+                return int(p.name.split("-")[-1])
+            except ValueError:
+                return -1
+        latest = max(existing, key=_ck_num)
+        if _ck_num(latest) >= 0 and (latest / "trainer_state.json").exists():
+            resume_from = str(latest)
+            print(f"[train] Resuming from checkpoint: {resume_from}")
+
+    trainer.train(resume_from_checkpoint=resume_from)
     trainer.save_model(str(Path(cfg["output_dir"]) / "final"))
     tokenizer.save_pretrained(str(Path(cfg["output_dir"]) / "final"))
 
