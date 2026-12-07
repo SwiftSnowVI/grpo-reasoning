@@ -24,7 +24,7 @@ and a smaller `--limit`.
 
 | Run | Model | GSM8K test pass@1 | Notes |
 |---|---|---|---|
-| baseline | Qwen2.5-0.5B-Instruct | _pending_ | greedy, 500 problems |
+| baseline | Qwen2.5-0.5B-Instruct | 0.45 | greedy, 500 problems |
 | run1 | + GRPO LoRA (G=8, β=0.04) | _pending_ | 5k prompts, 1 epoch |
 | ablations | group 4/16 · β 0/0.1 · temp 0.7 | _pending_ | `scripts/ablate.sh` |
 
