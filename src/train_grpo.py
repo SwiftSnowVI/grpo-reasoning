@@ -54,8 +54,9 @@ def main():
 
     dataset = load_gsm8k("train", limit=cfg.get("train_limit"))
 
+    dtype = cfg.get("dtype", "bfloat16")
     model = AutoModelForCausalLM.from_pretrained(
-        cfg["model_name"], torch_dtype=torch.bfloat16,
+        cfg["model_name"], torch_dtype=getattr(torch, dtype),
         attn_implementation="flash_attention_2" if cfg.get("use_flash_attn") else None,
     )
 
@@ -79,7 +80,8 @@ def main():
         num_train_epochs=cfg.get("epochs", 1),
         logging_steps=cfg.get("logging_steps", 5),
         save_steps=cfg.get("save_steps", 200),
-        bf16=True,
+        bf16=dtype == "bfloat16",
+        fp16=dtype == "float16",
         report_to=cfg.get("report_to", "wandb"),
         use_vllm=cfg.get("use_vllm", True),
         vllm_gpu_memory_utilization=cfg.get("vllm_gpu_memory_utilization", 0.25),
