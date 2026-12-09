@@ -7,7 +7,8 @@ Entropy-collapse instrumentation (the L4 research hook) is in the
 EntropyLogger callback: token-level entropy per step, logged alongside reward.
 
 Session survival: if output_dir contains a checkpoint-*, training resumes
-from the latest one automatically (see --config T4 notes on Kaggle usage).
+from the latest one automatically. dtype comes from config (T4=float16,
+4090=bf16). Single-GPU launch required (CUDA_VISIBLE_DEVICES=0).
 """
 
 from __future__ import annotations

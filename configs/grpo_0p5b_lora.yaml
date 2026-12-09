@@ -28,4 +28,4 @@ epochs: 1
 logging_steps: 5
 save_steps: 200
 use_flash_attn: false                # enable on Ampere+ with flash-attn installed
-report_to: wandb
+report_to: none                      # wandb skipped per Brendon; TensorBoard-able via trainer state

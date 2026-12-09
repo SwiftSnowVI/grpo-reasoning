@@ -6,7 +6,7 @@ learning — no solution labels, just a programmatic verifier (RLVR) and
 mitigate **entropy collapse**, the failure mode where the policy turns
 deterministic mid-training and learning stalls.
 
-Status: **scaffold** — baseline pending first GPU session.
+Status: **L2 complete** — first GRPO run trained & evaluated (+3.4 pass@1); L3 ablations next.
 
 ## Quickstart (GPU box, 24 GB)
 
@@ -24,9 +24,14 @@ and a smaller `--limit`.
 
 | Run | Model | GSM8K test pass@1 | Notes |
 |---|---|---|---|
-| baseline | Qwen2.5-0.5B-Instruct | 0.45 | greedy, 500 problems |
-| run1 | + GRPO LoRA (G=8, β=0.04) | _pending_ | 5k prompts, 1 epoch |
-| ablations | group 4/16 · β 0/0.1 · temp 0.7 | _pending_ | `scripts/ablate.sh` |
+| baseline | Qwen2.5-0.5B-Instruct | **0.4500** | greedy, 500 problems |
+| run1 | + GRPO LoRA (G=8, β=0.04) | **0.4840** | 1500 steps, 3k prompts, 1 epoch, T4 8h — `results/run1-gsm8k-t4/` |
+| ablations | group 4/16 · β 0/0.1 · temp 0.7 | _pending_ | `scripts/ablate.sh` (L3) |
+
+**run1 delta: +3.4 pts pass@1 from pure RL (no labeled solutions).** Training reward
+climbed 0.38 → 0.65+ over 1500 steps; KL held ≤ 0.05, entropy stable — no collapse,
+ no hacking. Full records: `results/run1-gsm8k-t4/run1_gsm8k.json` (500 greedy
+ completions, per-problem). Adapter: `results/run1-gsm8k-t4/adapter_model.safetensors`.
 
 ## Layout
 
